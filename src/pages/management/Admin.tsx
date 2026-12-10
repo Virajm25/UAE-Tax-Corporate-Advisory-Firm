@@ -17,7 +17,7 @@ export function ReportsPage() {
   const byType = Object.entries(eng.filter(e => e.status !== 'Completed').reduce<Record<string, number>>((m, e) => ((m[e.type] = (m[e.type] || 0) + 1), m), {})).map(([name, value]) => ({ name, value }))
   const perf = staffIds.map(id => ({ name: empName(id).split(' ')[0], done: eng.filter(e => e.assigneeId === id && e.status === 'Completed').length, open: eng.filter(e => e.assigneeId === id && e.status !== 'Completed').length }))
   const reports = [
-    ['Daily management report', 'Overdue items, deadlines in 7 days, pending approvals, collections', 'Every day · 07:00', 'Rashid, Fatima'],
+    ['Daily management report', 'Overdue items, deadlines in 7 days, pending approvals, collections', 'Every day · 07:00', 'Hitesh, Ankit'],
     ['Monthly management report', 'Revenue, collections, utilisation, filing performance, new clients', '1st of month · 08:00', 'All partners'],
     ['Weekly compliance digest', 'Upcoming CT / VAT / licence deadlines by client and owner', 'Mondays · 08:00', 'Managers'],
     ['KYC / AML review report', 'Overdue reviews, risk distribution, PEP matches', 'Monthly', 'MLRO'],

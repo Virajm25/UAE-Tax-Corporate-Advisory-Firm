@@ -106,7 +106,7 @@ export function GreetingsPage() {
               <div style={{ fontSize: 26, fontWeight: 800, letterSpacing: '-.02em', background: 'linear-gradient(90deg,#e4d1a1,#c8a766)', WebkitBackgroundClip: 'text', color: 'transparent' }}>{next?.name ?? 'Season’s Greetings'}</div>
               <div style={{ color: '#cbd5e4', marginTop: 6 }}>Warm wishes from the team at {BRAND.firm}</div>
             </div>
-            <div style={{ padding: 20, fontSize: 13.5, lineHeight: 1.7 }}>Dear {contacts[0].name.split(' ')[0]},<br />Wishing you and your team a wonderful {next?.name}. Thank you for your trust and partnership this year.<br /><br /><i>Rashid Al Mansoori, Managing Partner</i></div>
+            <div style={{ padding: 20, fontSize: 13.5, lineHeight: 1.7 }}>Dear {contacts[0].name.split(' ')[0]},<br />Wishing you and your team a wonderful {next?.name}. Thank you for your trust and partnership this year.<br /><br /><i>Hitesh Bafana &amp; Ankit Sanghavi, Partners</i></div>
           </div>
           <button className="btn gold" style={{ width: '100%', marginTop: 14 }} onClick={() => toast(`Greeting queued for ${clients.length} clients on ${fmtDate(next?.date)}`)}><Send size={14} /> Schedule to all active clients</button>
         </Card>

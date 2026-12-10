@@ -1,12 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useParams, Link, useSearchParams } from 'react-router-dom'
 import { Plus, Download, Building2, Mail, Phone, MessageCircle, ArrowLeft, Network } from 'lucide-react'
 import { Badge, Card, DataTable, FilterSelect, Kpi, Modal, PageHeader, Person, Progress, Tabs, Field, Col } from '../../components/ui'
 import { useStore, useScope } from '../../store/store'
 import { Client, Contact, clients, contacts, docStatus, empName, groups, groupName, invoiceStatus, kyc, Lead, employees } from '../../data/seed'
 import { fmtAED, fmtDate, relDue, daysFromToday, sum, uid, TODAY } from '../../lib/utils'
-
-const ENTITIES = ['Mainland LLC', 'Free Zone – DMCC', 'Free Zone – JAFZA', 'Free Zone – DIFC', 'Free Zone – ADGM', 'Free Zone – IFZA', 'Branch of Foreign Co.']
+import { AddClientModal, ENTITIES } from './AddClient'
 
 export function ClientsPage() {
   const nav = useNavigate()
@@ -16,9 +15,9 @@ export function ClientsPage() {
   const [status, setStatus] = useState(''); const [risk, setRisk] = useState(''); const [entity, setEntity] = useState('')
   const [sp, setSp] = useSearchParams()
   const [adding, setAdding] = useState(sp.get('new') === '1')
+  useEffect(() => { if (sp.get('new')) setSp({}, { replace: true }) }, [])
   const inScope = useScope()
   const [, bump] = useState(0)
-  const [form, setForm] = useState({ name: '', group: groups[0].id, entity: ENTITIES[0], email: '' })
   const isStaff = session.role === 'employee'
   const mineIds = new Set(eng.filter(e => e.assigneeId === session.userId || e.reviewerId === session.userId).map(e => e.clientId))
   const rows = clients.filter(c => inScope(c.id) && (!isStaff || mineIds.has(c.id) || c.managerId === session.userId) && (!status || c.status === status) && (!risk || c.risk === risk) && (!entity || c.entity === entity))
@@ -42,20 +41,7 @@ export function ClientsPage() {
         <DataTable rows={rows} cols={cols} rowKey={c => c.id} pageSize={12} onRow={c => nav(`/clients/${c.id}`)} searchText={c => `${c.name} ${c.trn} ${c.licenceNo} ${groupName(c.groupId)}`}
           filters={<><FilterSelect label="All statuses" value={status} onChange={setStatus} options={['Active', 'Onboarding', 'Dormant']} /><FilterSelect label="All risk" value={risk} onChange={setRisk} options={['Low', 'Medium', 'High']} /><FilterSelect label="All entities" value={entity} onChange={setEntity} options={ENTITIES} /></>} />
       </Card>
-      {adding && (
-        <Modal title="Add client" onClose={() => setAdding(false)} footer={<><button className="btn" onClick={() => setAdding(false)}>Cancel</button><button className="btn primary" disabled={!form.name} onClick={() => {
-          const base = clients[0]
-          clients.unshift({ ...base, id: uid('c'), name: form.name, groupId: form.group, entity: form.entity, email: form.email || 'info@example.ae', status: 'Onboarding', people: [], services: ['VAT Compliance'], since: TODAY, trn: '—', ctTrn: '—', licenceNo: '—', fee: 0 })
-          setAdding(false); bump(n => n + 1); toast(`${form.name} added — KYC onboarding checklist created`)
-        }}>Create client</button></>}>
-          <div className="form-grid">
-            <Field label="Company name"><input className="input" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} placeholder="e.g. Sandstone Developers LLC" /></Field>
-            <Field label="Client group"><select className="input" value={form.group} onChange={e => setForm({ ...form, group: e.target.value })}>{groups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></Field>
-            <Field label="Legal form / jurisdiction"><select className="input" value={form.entity} onChange={e => setForm({ ...form, entity: e.target.value })}>{ENTITIES.map(e => <option key={e}>{e}</option>)}</select></Field>
-            <Field label="Finance contact email"><input className="input" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} placeholder="finance@company.ae" /></Field>
-          </div>
-        </Modal>
-      )}
+      {adding && <AddClientModal onClose={() => setAdding(false)} onDone={() => bump(n => n + 1)} />}
     </>
   )
 }

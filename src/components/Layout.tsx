@@ -3,7 +3,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard, Briefcase, Users, Building2, Contact, Target, ClipboardList, ListChecks, UsersRound, BadgeCheck, FolderOpen, KeyRound,
   CalendarClock, ShieldCheck, FileSignature, ReceiptText, Wallet, Mail, PartyPopper, UserCog, BarChart3, Settings, Search, Bell, HelpCircle, LogOut,
-  Menu as MenuIcon, ChevronDown, CalendarDays, FileText, Upload, CircleDollarSign, Activity, Quote,
+  Menu as MenuIcon, PenTool, ChevronDown, CalendarDays, FileText, Upload, CircleDollarSign, Activity, Quote,
 } from 'lucide-react'
 import { DEMO_USERS, useStore } from '../store/store'
 import { Role } from '../data/seed'
@@ -11,9 +11,9 @@ import { Avatar, Menu, MenuItem, Modal, Toasts } from './ui'
 import { clients, contacts, employees, FYS, OFFICES, officeOf } from '../data/seed'
 import { cx, daysFromToday } from '../lib/utils'
 
-export const BRAND = { name: 'Mizan', tag: 'Operations Dashboard', firm: 'Al Safwa Advisory Group' }
+export const BRAND = { name: 'Sanghavi & Bafana', tag: 'Consultants', firm: 'Sanghavi & Bafana Consultants', short: 'S&B' }
 export const Logo = ({ size = 40 }: { size?: number }) => (
-  <div className="brand-mark" style={{ width: size, height: size, fontSize: size * 0.5 }}>M</div>
+  <img className="brand-logo" src="/icon.png" alt="Sanghavi & Bafana Consultants" width={size} height={size} style={{ width: size, height: size }} />
 )
 
 interface NavGroup { title: string; items: { to: string; label: string; icon: ReactNode; badge?: number }[] }
@@ -81,6 +81,7 @@ function useNav(): NavGroup[] {
     { title: 'Commercial', items: [
       { to: '/quotations', label: 'Quotations', icon: ic(Quote), badge: pendingQ },
       { to: '/letters', label: 'Engagement Letters', icon: ic(FileSignature) },
+      { to: '/signatures', label: 'Signatures', icon: ic(PenTool) },
       { to: '/billing', label: 'Billing & Collection', icon: ic(Wallet) },
     ] },
     { title: 'Communication', items: [
@@ -271,7 +272,7 @@ function Topbar({ openMenu }: { openMenu: () => void }) {
             {mine.map(c => <MenuItem key={c.id} active={portalCo === c.id} sub={c.entity} onClick={() => { setPortalCo(c.id); close() }}>{c.name}</MenuItem>)}</>}
         </Menu></div>
       ) : (
-        <div className="tf"><Menu width={300} trigger={o => pill(office === 'all' ? BRAND.firm : `Al Safwa · ${office}`, o, <Building2 size={15} />)}>
+        <div className="tf"><Menu width={300} trigger={o => pill(office === 'all' ? BRAND.firm : `${BRAND.short} · ${office}`, o, <Building2 size={15} />)}>
           {close => <><div className="menu-head">Office / entity</div>
             <MenuItem active={office === 'all'} sub={`${clients.length} clients · group view`} onClick={() => { setOffice('all'); close() }}>All offices</MenuItem>
             {OFFICES.map(o => <MenuItem key={o} active={office === o} sub={`${clients.filter(c => officeOf(c) === o).length} clients`} onClick={() => { setOffice(o); close() }}>{o}</MenuItem>)}</>}

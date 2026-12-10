@@ -10,6 +10,7 @@ import { EngagementsPage, TasksPage, TeamWorkPage, ReviewsPage, WorkspacePage } 
 import { DocumentsPage, CredentialsPage } from './pages/management/Docs'
 import { CompliancePage } from './pages/management/Compliance'
 import { QuotationsPage, LettersPage, BillingPage } from './pages/management/Commercial'
+import SignaturesPage from './pages/management/Signatures'
 import { KycPage } from './pages/management/Risk'
 import { AutomationPage, GreetingsPage } from './pages/management/Comms'
 import { HRPage } from './pages/management/HR'
@@ -51,6 +52,7 @@ export default function App() {
           <Route path="/kyc" element={<Gate allow={M}><KycPage /></Gate>} />
           <Route path="/quotations" element={<Gate allow={M}><QuotationsPage /></Gate>} />
           <Route path="/letters" element={<Gate allow={M}><LettersPage /></Gate>} />
+          <Route path="/signatures" element={<Gate allow={M}><SignaturesPage /></Gate>} />
           <Route path="/billing" element={<Gate allow={M}><BillingPage /></Gate>} />
           <Route path="/automation" element={<Gate allow={M}><AutomationPage /></Gate>} />
           <Route path="/greetings" element={<Gate allow={M}><GreetingsPage /></Gate>} />

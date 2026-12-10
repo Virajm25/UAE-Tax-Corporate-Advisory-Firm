@@ -53,7 +53,7 @@ export const Progress = ({ value, tone }: { value: number; tone?: 'gold' | 'gree
 export const Empty = ({ children }: { children: ReactNode }) => <div className="empty">{children}</div>
 export const Callout = ({ children, tone, icon }: { children: ReactNode; tone?: 'blue' | 'red'; icon?: ReactNode }) => <div className={cx('callout', tone)}>{icon}<div>{children}</div></div>
 export const Switch = ({ on, onChange }: { on: boolean; onChange: () => void }) => <button className={cx('switch', on && 'on')} onClick={onChange} aria-pressed={on} />
-export const Field = ({ label, children }: { label: string; children: ReactNode }) => <div className="field"><label>{label}</label>{children}</div>
+export const Field = ({ label, children, className, error, hint }: { label: string; children: ReactNode; className?: string; error?: string; hint?: string }) => <div className={cx('field', className)}><label>{label}</label>{children}{error ? <div className="err-text">{error}</div> : hint ? <div className="small faint" style={{ marginTop: 4 }}>{hint}</div> : null}</div>
 export const Tabs = ({ tabs, value, onChange }: { tabs: { id: string; label: string; count?: number }[]; value: string; onChange: (v: string) => void }) => (
   <div className="tabs">{tabs.map(t => <button key={t.id} className={cx('tab', value === t.id && 'active')} onClick={() => onChange(t.id)}>{t.label}{t.count !== undefined && <span className="faint"> · {t.count}</span>}</button>)}</div>
 )
@@ -63,11 +63,11 @@ export const Seg = <T extends string>({ options, value, onChange }: { options: {
 export const Person = ({ name, sub }: { name: string; sub?: string }) => <div className="row"><Avatar name={name} size="sm" /><div><div className="cell-main" style={{ fontSize: 13 }}>{name}</div>{sub && <div className="cell-sub">{sub}</div>}</div></div>
 
 /* ---------- modal & toasts ---------- */
-export function Modal({ title, onClose, children, footer, wide }: { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode; wide?: boolean }) {
+export function Modal({ title, onClose, children, footer, wide, xl }: { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode; wide?: boolean; xl?: boolean }) {
   useEffect(() => { const h = (e: KeyboardEvent) => e.key === 'Escape' && onClose(); window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h) }, [onClose])
   return (
     <div className="overlay" onMouseDown={e => e.target === e.currentTarget && onClose()}>
-      <div className={cx('modal', wide && 'wide')}>
+      <div className={cx("modal", wide && "wide", xl && "xl")}>
         <div className="modal-head"><h3>{title}</h3><button className="btn ghost sm" onClick={onClose}><X size={16} /></button></div>
         <div className="modal-body">{children}</div>
         {footer && <div className="modal-foot">{footer}</div>}

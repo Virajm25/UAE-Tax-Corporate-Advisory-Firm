@@ -1,4 +1,5 @@
 import { TODAY, addDays, daysFromToday, endOfMonth } from '../lib/utils'
+import { ANKIT_SVG, HITESH_SVG, svgToDataUrl } from './signatureArt'
 
 /* ---------------------------------------------------------------- types */
 export type Role = 'management' | 'employee' | 'client'
@@ -18,6 +19,8 @@ export interface Client {
   status: 'Active' | 'Onboarding' | 'Dormant'; risk: 'Low' | 'Medium' | 'High'
   managerId: string; partnerId: string; fee: number; since: string; services: string[]
   email: string; phone: string; people: Person[]
+  // optional onboarding details captured by the Add client form
+  tradeName?: string; address?: string; incorporated?: string; website?: string; source?: string; notes?: string; vatRegistered?: boolean; ctRegistered?: boolean; licenceAuthority?: string; activity?: string
 }
 export interface Group { id: string; name: string }
 export type EngStatus = 'Not Started' | 'In Progress' | 'Waiting for Client' | 'In Review' | 'Completed'
@@ -30,9 +33,14 @@ export interface Doc {
   id: string; clientId: string; name: string; category: string; owner?: string; expiry?: string
   uploadedBy: string; uploadedAt: string; sizeKb: number; requested?: boolean; ocr?: boolean; confidential?: boolean
 }
-export interface QuoteLine { name: string; fee: number }
-export interface Quotation { id: string; party: string; clientId?: string; title: string; lines: QuoteLine[]; status: 'Draft' | 'Pending Approval' | 'Approved' | 'Sent' | 'Accepted' | 'Rejected'; createdBy: string; createdAt: string; validUntil: string }
-export interface Letter { id: string; clientId: string; title: string; template: string; status: 'Draft' | 'Pending Partner Approval' | 'Sent for Signature' | 'Signed'; date: string; signedAt?: string; signatory: string }
+export interface QuoteLine { name: string; fee: number; qty?: number; rate?: number; unit?: string }
+export interface Quotation { id: string; party: string; clientId?: string; title: string; lines: QuoteLine[]; status: 'Draft' | 'Pending Approval' | 'Approved' | 'Sent' | 'Accepted' | 'Rejected'; createdBy: string; createdAt: string; validUntil: string
+  contactName?: string; contactEmail?: string; contactPhone?: string; ref?: string; category?: string; period?: string; paymentTerms?: string; billing?: string; discount?: number; vat?: boolean; scope?: string; notes?: string; approverId?: string; signatureId?: string; currency?: string
+}
+export interface Letter { id: string; clientId: string; title: string; template: string; status: 'Draft' | 'Pending Partner Approval' | 'Sent for Signature' | 'Signed'; date: string; signedAt?: string; signatory: string
+  signatoryTitle?: string; fee?: number; scope?: string[]; periodFrom?: string; periodTo?: string; billing?: string; notes?: string; signatureIds?: string[]
+}
+export interface SignatureRec { id: string; name: string; title: string; image: string; createdAt: string; createdBy: string; builtin?: boolean }
 export interface Invoice { id: string; clientId: string; desc: string; issued: string; due: string; amount: number; paid: number; einvoice: 'Submitted' | 'Pending' | 'Rejected' }
 export interface Kyc { clientId: string; score: number; rating: 'Low' | 'Medium' | 'High'; pep: boolean; sanctions: string; uboVerified: boolean; lastReview: string; nextReview: string; docsComplete: boolean; cdd: 'Standard' | 'Enhanced' | 'Simplified' }
 export interface Credential { id: string; clientId: string; portal: string; username: string; secret: string; updated: string; access: string[]; mfaOwner: string }
@@ -59,14 +67,14 @@ const digits = (n: number) => Array.from({ length: n }, () => int(0, 9)).join(''
 /* ---------------------------------------------------------------- employees */
 const mkAtt = (): Employee['attendance'] => Array.from({ length: 7 }, () => wpick<'P' | 'L' | 'W' | 'A'>([['P', 70], ['W', 18], ['L', 8], ['A', 4]]))
 const emp = (id: string, name: string, title: string, dept: string, role: 'management' | 'employee', cap: number, prod: number, birthday: string): Employee => ({
-  id, name, title, dept, role, email: name.toLowerCase().replace(/[^a-z ]/g, '').replace(/ al /g, ' ').split(' ').join('.') + '@mizan-demo.ae',
+  id, name, title, dept, role, email: name.toLowerCase().replace(/[^a-z ]/g, '').replace(/ al /g, ' ').split(' ').join('.') + '@sanghaviandbafana.com',
   phone: '+971 5' + int(0, 9) + ' ' + digits(3) + ' ' + digits(4), joined: `20${int(16, 25)}-${pad(int(1, 12), 2)}-${pad(int(1, 27), 2)}`, birthday,
   passportExp: addDays(TODAY, int(120, 1900)), visaExp: addDays(TODAY, int(-4, 700)), eidExp: addDays(TODAY, int(20, 900)),
   leaveBalance: int(6, 24), leaveTaken: int(0, 12), capacity: cap, productivity: prod, attendance: mkAtt(),
 })
 export const employees: Employee[] = [
-  emp('e1', 'Rashid Al Mansoori', 'Managing Partner', 'Leadership', 'management', 36, 92, '1978-12-14'),
-  emp('e2', 'Fatima Al Suwaidi', 'Tax Partner', 'Leadership', 'management', 36, 90, '1982-03-22'),
+  emp('e1', 'Hitesh Bafana', 'Managing Partner', 'Leadership', 'management', 36, 92, '1978-12-14'),
+  emp('e2', 'Ankit Sanghavi', 'Partner — Tax & Advisory', 'Leadership', 'management', 36, 90, '1982-03-22'),
   emp('e3', 'Omar Haddad', 'Audit Manager', 'Audit & Assurance', 'employee', 40, 88, '1985-12-18'),
   emp('e4', 'Aisha Khan', 'Senior Tax Associate', 'Tax & VAT', 'employee', 42, 94, '1990-07-09'),
   emp('e5', 'Zayd Malik', 'Corporate Tax Associate', 'Tax & VAT', 'employee', 40, 81, '1993-12-12'),
@@ -243,11 +251,15 @@ export const quotations: Quotation[] = [
   { id: 'QT-2026-0136', party: 'Marina Hospitality', clientId: 'c053', title: 'Licence renewal & UBO filing', lines: [{ name: packages[4].name, fee: 3500 }, { name: packages[5].name, fee: 2200 }], status: 'Approved', createdBy: 'e9', createdAt: addDays(TODAY, -6), validUntil: addDays(TODAY, 24) },
   { id: 'QT-2026-0135', party: 'Oasis Foods', clientId: 'c002', title: 'VAT health check', lines: [{ name: 'VAT health check & voluntary disclosure', fee: 8500 }], status: 'Sent', createdBy: 'e7', createdAt: addDays(TODAY, -8), validUntil: addDays(TODAY, 22) },
 ]
+export const signatures: SignatureRec[] = [
+  { id: 'sg1', name: 'Hitesh Bafana', title: 'Managing Partner', image: svgToDataUrl(HITESH_SVG), createdAt: addDays(TODAY, -120), createdBy: 'e1', builtin: true },
+  { id: 'sg2', name: 'Ankit Sanghavi', title: 'Partner — Tax & Advisory', image: svgToDataUrl(ANKIT_SVG), createdAt: addDays(TODAY, -120), createdBy: 'e1', builtin: true },
+]
 export const letters: Letter[] = [
-  { id: 'EL-2026-061', clientId: 'c031', title: 'Audit engagement letter — FY 2026', template: 'Statutory Audit (ISA 210)', status: 'Signed', date: addDays(TODAY, -9), signedAt: addDays(TODAY, -7), signatory: 'Mariam Al Nuaimi' },
+  { id: 'EL-2026-061', clientId: 'c031', title: 'Audit engagement letter — FY 2026', template: 'Statutory Audit (ISA 210)', status: 'Signed', date: addDays(TODAY, -9), signedAt: addDays(TODAY, -7), signatory: 'Mariam Al Nuaimi', signatoryTitle: 'Managing Director', signatureIds: ['sg1'] },
   { id: 'EL-2026-062', clientId: 'c021', title: 'Tax compliance engagement letter', template: 'Tax Compliance Services', status: 'Pending Partner Approval', date: addDays(TODAY, -2), signatory: 'Khalid Al Falasi' },
-  { id: 'EL-2026-063', clientId: 'c003', title: 'Corporate services engagement letter', template: 'Corporate Secretarial', status: 'Sent for Signature', date: addDays(TODAY, -4), signatory: 'Rahul Sharma' },
-  { id: 'EL-2026-064', clientId: 'c001', title: 'VAT & CT annual engagement letter', template: 'Tax Compliance Services', status: 'Signed', date: addDays(TODAY, -40), signedAt: addDays(TODAY, -36), signatory: 'James Reid' },
+  { id: 'EL-2026-063', clientId: 'c003', title: 'Corporate services engagement letter', template: 'Corporate Secretarial', status: 'Sent for Signature', date: addDays(TODAY, -4), signatory: 'Rahul Sharma', signatoryTitle: 'Director', signatureIds: ['sg1', 'sg2'] },
+  { id: 'EL-2026-064', clientId: 'c001', title: 'VAT & CT annual engagement letter', template: 'Tax Compliance Services', status: 'Signed', date: addDays(TODAY, -40), signedAt: addDays(TODAY, -36), signatory: 'James Reid', signatoryTitle: 'Chief Executive Officer', signatureIds: ['sg2'] },
   { id: 'EL-2026-065', clientId: 'c025', title: 'AML advisory engagement letter', template: 'AML / KYC Advisory', status: 'Draft', date: addDays(TODAY, -1), signatory: 'Elena Petrov' },
   { id: 'EL-2026-066', clientId: 'c006', title: 'Corporate tax engagement letter', template: 'Tax Compliance Services', status: 'Sent for Signature', date: addDays(TODAY, -6), signatory: 'Ahmed Haddad' },
 ]
@@ -336,7 +348,7 @@ export const leaveRequests: LeaveReq[] = [
   { id: 'LV4', empId: 'e9', type: 'Compassionate', from: addDays(TODAY, 3), to: addDays(TODAY, 4), days: 2, status: 'Approved' },
   { id: 'LV5', empId: 'e4', type: 'Annual leave', from: addDays(TODAY, 40), to: addDays(TODAY, 46), days: 5, status: 'Pending' },
 ]
-const who = ['Rashid Al Mansoori', 'Aisha Khan', 'Zayd Malik', 'Leila Hassan', 'Sami Nasser', 'Priya Nair', 'System (automation)', 'Client portal']
+const who = ['Hitesh Bafana', 'Aisha Khan', 'Zayd Malik', 'Leila Hassan', 'Sami Nasser', 'Priya Nair', 'System (automation)', 'Client portal']
 const acts: [string, string][] = [['Viewed credentials', 'FTA EmaraTax — Meridian Industrial Holdings'], ['Approved quotation', 'QT-2026-0140'], ['Uploaded document', 'Trade Licence — Pearl Medical Centre'], ['Submitted for review', 'ENG-2026-0004'], ['Sent reminder', 'VAT return deadline — 14 clients'], ['Escalated assignment', 'ENG-2026-0002 → Partner'], ['Signed engagement letter', 'EL-2026-061'], ['Changed deadline rule', 'CT return: +9 months from FY end'], ['Exported client list', '96 records (CSV)'], ['Login (MFA verified)', 'Management portal'], ['Created engagement', 'VAT Return — Falcon Logistics'], ['Downloaded report', 'Audit Report FY2025 — Atlas Property Partners']]
 export const auditSeed: Audit[] = Array.from({ length: 28 }, (_, i) => {
   const [action, entity] = acts[i % acts.length]
@@ -346,7 +358,7 @@ export const activityFeed = [
   { who: 'Aisha Khan', what: 'submitted VAT 201 for review', on: 'Meridian Industrial Holdings', when: '12 min ago', tone: 'blue' as const },
   { who: 'Client portal', what: 'received 3 documents from', on: 'Northstar Technology', when: '47 min ago', tone: 'green' as const },
   { who: 'System', what: 'escalated overdue assignment', on: 'Corporate Tax — Crescent Retail Group', when: '1 hr ago', tone: 'red' as const },
-  { who: 'Fatima Al Suwaidi', what: 'approved quotation QT-2026-0136 for', on: 'Marina Hospitality', when: '2 hrs ago', tone: 'green' as const },
+  { who: 'Ankit Sanghavi', what: 'approved quotation QT-2026-0136 for', on: 'Marina Hospitality', when: '2 hrs ago', tone: 'green' as const },
   { who: 'System', what: 'sent 14 Emirates ID expiry reminders', on: '', when: '3 hrs ago', tone: 'amber' as const },
   { who: 'Leila Hassan', what: 'requested documents for audit —', on: 'Northstar Technology', when: 'Yesterday', tone: 'blue' as const },
 ]
