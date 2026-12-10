@@ -120,6 +120,7 @@ export default function Login() {
 
       <div className="login-panel">
         <div className="login-box">
+          <div className="login-mobile-brand"><Logo size={36} /><div><b>{BRAND.name}</b><span>{BRAND.tag}</span></div></div>
           <div className="eyebrow">Welcome to {BRAND.name}</div>
 
           {step === 'email' && (

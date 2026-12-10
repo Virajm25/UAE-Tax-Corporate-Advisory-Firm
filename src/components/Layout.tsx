@@ -98,7 +98,7 @@ function useNav(): NavGroup[] {
 function Sidebar({ open, close }: { open: boolean; close: () => void }) {
   const nav = useNav()
   const session = useStore(s => s.session)!
-  const logout = useStore(s => s.logout)
+  const askSignOut = useStore(s => s.askSignOut)
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({})
   return (
     <aside className={cx('sidebar', open && 'open')}>
@@ -118,7 +118,7 @@ function Sidebar({ open, close }: { open: boolean; close: () => void }) {
       <div className="sidebar-user">
         <Avatar name={session.name} />
         <div style={{ minWidth: 0 }}><div className="nm">{session.name}</div><div className="rl">{session.title}</div></div>
-        <button title="Sign out" onClick={logout}><LogOut size={16} /></button>
+        <button title="Sign out" aria-label="Sign out" onClick={() => askSignOut(true)}><LogOut size={16} /></button>
       </div>
     </aside>
   )
@@ -188,14 +188,14 @@ function GlobalSearch() {
   }
   let last = ''
   return (
-    <div ref={ref} style={{ position: 'relative', flex: 1, maxWidth: 560 }}>
+    <div ref={ref} className="search-wrap" style={{ position: 'relative', flex: '100 1 0', maxWidth: 560 }}>
       <div className="search" style={{ maxWidth: 'none' }}>
         <Search size={15} />
         <input ref={input} value={q} onFocus={() => setFocus(true)} onChange={e => { setQ(e.target.value); setFocus(true) }} onKeyDown={onKey} placeholder={role === 'client' ? 'Search documents, invoices, work…' : 'Search clients, engagements, documents…'} />
         <kbd className="hide-m">/</kbd>
       </div>
       {focus && (
-        <div className="card menu" style={{ left: 0, width: 'max(100%, 460px)', top: 48 }}>
+        <div className="card menu search-menu" style={{ left: 0, width: 'max(100%, 460px)', top: 48 }}>
           {hits.length === 0 && <div className="empty" style={{ padding: 24 }}>No results for “{q}”</div>}
           {hits.map((h, i) => {
             const head = h.group !== last; last = h.group
@@ -246,7 +246,7 @@ function Topbar({ openMenu }: { openMenu: () => void }) {
   const session = useStore(s => s.session)!
   const notices = useStore(s => s.notices)
   const clear = useStore(s => s.clearNotices)
-  const logout = useStore(s => s.logout)
+  const askSignOut = useStore(s => s.askSignOut)
   const office = useStore(s => s.office); const setOffice = useStore(s => s.setOffice)
   const fy = useStore(s => s.fy); const setFy = useStore(s => s.setFy)
   const portalCo = useStore(s => s.portalCo); const setPortalCo = useStore(s => s.setPortalCo)
@@ -256,21 +256,22 @@ function Topbar({ openMenu }: { openMenu: () => void }) {
   const [help, setHelp] = useState(false)
   const roleLabel = session.role === 'management' ? 'Managing Partner' : session.role === 'employee' ? 'Senior Associate' : 'Client'
   const mine = clients.filter(c => c.groupId === session.groupId)
-  const pill = (label: ReactNode, open: boolean, icon?: ReactNode) => <div className="pill-select">{icon}{label}<ChevronDown size={14} style={{ transform: open ? 'rotate(180deg)' : undefined, transition: '.15s' }} /></div>
+  const pill = (label: ReactNode, open: boolean, icon?: ReactNode) => <div className="pill-select">{icon}<span className="pill-label">{label}</span><ChevronDown size={14} style={{ transform: open ? 'rotate(180deg)' : undefined, transition: '.15s' }} /></div>
   return (
     <header className="topbar">
       <button className="icon-btn menu-btn" onClick={openMenu}><MenuIcon size={18} /></button>
       <GlobalSearch />
       <div className="topbar-spacer" />
 
+      <div className="top-filters">
       {session.role === 'client' ? (
-        <div className="hide-m"><Menu width={300} trigger={o => pill(portalCo === 'all' ? 'Meridian Group' : clients.find(c => c.id === portalCo)?.name, o, <Building2 size={15} />)}>
+        <div className="tf"><Menu width={300} trigger={o => pill(portalCo === 'all' ? 'Meridian Group' : clients.find(c => c.id === portalCo)?.name, o, <Building2 size={15} />)}>
           {close => <><div className="menu-head">Your companies</div>
             <MenuItem active={portalCo === 'all'} sub={`${mine.length} companies`} onClick={() => { setPortalCo('all'); close() }}>All companies in Meridian Group</MenuItem>
             {mine.map(c => <MenuItem key={c.id} active={portalCo === c.id} sub={c.entity} onClick={() => { setPortalCo(c.id); close() }}>{c.name}</MenuItem>)}</>}
         </Menu></div>
       ) : (
-        <div className="hide-m"><Menu width={300} trigger={o => pill(office === 'all' ? BRAND.firm : `Al Safwa · ${office}`, o, <Building2 size={15} />)}>
+        <div className="tf"><Menu width={300} trigger={o => pill(office === 'all' ? BRAND.firm : `Al Safwa · ${office}`, o, <Building2 size={15} />)}>
           {close => <><div className="menu-head">Office / entity</div>
             <MenuItem active={office === 'all'} sub={`${clients.length} clients · group view`} onClick={() => { setOffice('all'); close() }}>All offices</MenuItem>
             {OFFICES.map(o => <MenuItem key={o} active={office === o} sub={`${clients.filter(c => officeOf(c) === o).length} clients`} onClick={() => { setOffice(o); close() }}>{o}</MenuItem>)}</>}
@@ -278,22 +279,23 @@ function Topbar({ openMenu }: { openMenu: () => void }) {
       )}
 
       {session.role !== 'client' && (
-        <div className="hide-m"><Menu width={230} trigger={o => pill(`FY ${fy}`, o)}>
+        <div className="tf tf-sm"><Menu width={230} trigger={o => pill(`FY ${fy}`, o)}>
           {close => <><div className="menu-head">Financial year</div>
             {[...FYS].reverse().map(y => <MenuItem key={y} active={fy === y} sub={y === 2026 ? 'Current year' : y < 2026 ? 'Archive · read-only' : 'Planning'} onClick={() => { setFy(y); close() }}>FY {y}</MenuItem>)}</>}
         </Menu></div>
       )}
 
-      <div className="hide-m"><Menu width={250} trigger={() => <div className="pill" style={{ cursor: 'pointer', color: 'var(--text)' }}>{roleLabel}<ChevronDown size={14} /></div>}>
+      <div className="tf tf-role"><Menu width={250} trigger={() => <div className="pill" style={{ cursor: 'pointer', color: 'var(--text)' }}><span className="pill-label">{roleLabel}</span><ChevronDown size={14} /></div>}>
         {close => <><div className="menu-head">Switch demo portal</div>
           {(['management', 'employee', 'client'] as Role[]).map(r => <MenuItem key={r} active={session.role === r} sub={DEMO_USERS[r].title} onClick={() => { close(); if (r !== session.role) { switchPortal(r); nav(r === 'client' ? '/portal' : '/dashboard') } }}>{DEMO_USERS[r].label} portal</MenuItem>)}</>}
       </Menu></div>
+      </div>
 
       <button className="icon-btn hide-m" title="Compliance calendar" onClick={() => nav(session.role === 'client' ? '/portal/deadlines' : '/compliance')}><CalendarDays size={17} /></button>
-      <div style={{ position: 'relative' }}>
+      <div className="bell-wrap" style={{ position: 'relative' }}>
         <button className="icon-btn" title="Notifications" onClick={() => setBell(b => !b)}><Bell size={17} />{notices.length > 0 && <span className="dot" />}</button>
         {bell && (
-          <div className="card menu" style={{ right: 0, width: 360, padding: 0 }}>
+          <div className="card menu bell-menu" style={{ right: 0, width: 360, padding: 0 }}>
             <div className="card-head"><h3>Notifications</h3><button className="btn xs" onClick={clear}>Mark all read</button></div>
             {notices.length === 0 ? <div className="empty">You're all caught up.</div> : notices.map(n => (
               <div key={n.id} className="list-item" style={{ cursor: 'pointer', alignItems: 'flex-start' }} onClick={() => { setBell(false); n.link && session.role !== 'client' && nav(n.link) }}>
@@ -305,11 +307,42 @@ function Topbar({ openMenu }: { openMenu: () => void }) {
       <button className="icon-btn hide-m" title="Help & shortcuts" onClick={() => setHelp(true)}><HelpCircle size={17} /></button>
       <Menu width={250} trigger={() => <button className="icon-btn" style={{ borderRadius: '50%', padding: 0, border: 0 }}><Avatar name={session.name} /></button>}>
         {close => <><div style={{ padding: '8px 10px' }}><div className="bold">{session.name}</div><div className="small muted">{session.email}</div></div><div className="menu-sep" />
+          <div className="menu-head">Switch demo portal</div>
+          {(['management', 'employee', 'client'] as Role[]).map(r => <MenuItem key={r} active={session.role === r} sub={DEMO_USERS[r].title} onClick={() => { close(); if (r !== session.role) { switchPortal(r); nav(r === 'client' ? '/portal' : '/dashboard') } }}>{DEMO_USERS[r].label} portal</MenuItem>)}
+          <div className="menu-sep" />
+          <MenuItem icon={<CalendarDays size={15} />} onClick={() => { close(); nav(session.role === 'client' ? '/portal/deadlines' : '/compliance') }}>Compliance calendar</MenuItem>
           <MenuItem icon={<HelpCircle size={15} />} onClick={() => { close(); setHelp(true) }}>Help & shortcuts</MenuItem>
-          <MenuItem icon={<LogOut size={15} />} onClick={logout}>Sign out</MenuItem></>}
+          <MenuItem icon={<LogOut size={15} />} onClick={() => { close(); askSignOut(true) }}>Sign out</MenuItem></>}
       </Menu>
       {help && <HelpModal onClose={() => setHelp(false)} />}
     </header>
+  )
+}
+
+function SignOutDialog() {
+  const open = useStore(s => s.signOutOpen)
+  const ask = useStore(s => s.askSignOut)
+  const logout = useStore(s => s.logout)
+  const session = useStore(s => s.session)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => { if (!open) setBusy(false) }, [open])
+  if (!open || !session) return null
+  const go = () => { setBusy(true); setTimeout(logout, 600) }
+  return (
+    <div className="overlay" onMouseDown={e => e.target === e.currentTarget && !busy && ask(false)} onKeyDown={e => e.key === 'Escape' && !busy && ask(false)}>
+      <div className="modal" style={{ maxWidth: 420, textAlign: 'center' }} role="alertdialog" aria-modal="true" aria-labelledby="so-title">
+        <div className="modal-body" style={{ padding: '32px 28px 22px' }}>
+          <div className="success-mark" style={{ background: '#fdf3e1', color: 'var(--amber)', margin: '0 auto 16px' }}><LogOut size={28} /></div>
+          <h3 id="so-title" style={{ fontSize: 19 }}>Sign out of {BRAND.name}?</h3>
+          <p className="muted" style={{ margin: '8px 0 0', fontSize: 13.5 }}>You’re signed in as <b>{session.name}</b>.<br />You’ll need your email and a new code to sign back in.</p>
+          <div className="callout" style={{ marginTop: 16, textAlign: 'left', fontSize: 12.5 }}>This is a demo build — any changes you made on screen will be lost.</div>
+        </div>
+        <div className="modal-foot" style={{ justifyContent: 'center', gap: 12 }}>
+          <button className="btn" style={{ minWidth: 120 }} onClick={() => ask(false)} disabled={busy} autoFocus>Stay signed in</button>
+          <button className="btn primary" style={{ minWidth: 120 }} onClick={go} disabled={busy}>{busy ? 'Signing out…' : 'Sign out'}</button>
+        </div>
+      </div>
+    </div>
   )
 }
 
@@ -334,6 +367,7 @@ export default function Shell() {
         <div className="content" ref={scroller}><div className="container"><Outlet /></div></div>
       </div>
       <Toasts />
+      <SignOutDialog />
     </div>
   )
 }

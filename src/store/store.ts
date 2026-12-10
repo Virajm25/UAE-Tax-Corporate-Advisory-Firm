@@ -22,6 +22,8 @@ interface State {
   session: Session | null
   login: (r: Role) => void
   logout: () => void
+  signOutOpen: boolean
+  askSignOut: (open: boolean) => void
 
   engagements: Engagement[]; tasks: Task[]; docs: Doc[]; quotations: Quotation[]; letters: Letter[]; invoices: Invoice[]
   automations: Automation[]; festivals: Festival[]; leave: LeaveReq[]; audit: Audit[]; leads: Lead[]; notices: Notice[]
@@ -64,7 +66,9 @@ export const useStore = create<State>((set, get) => ({
     localStorage.setItem('mizan.session', JSON.stringify(s)); set({ session: s })
     get().log('Login (MFA verified)', `${label} portal`)
   },
-  logout: () => { localStorage.removeItem('mizan.session'); set({ session: null }) },
+  logout: () => { localStorage.removeItem('mizan.session'); set({ session: null, signOutOpen: false }) },
+  signOutOpen: false,
+  askSignOut: open => set({ signOutOpen: open }),
 
   engagements: [...engagements], tasks: [...tasks], docs: [...docs], quotations: [...quotations], letters: [...letters], invoices: [...invoices],
   automations: [...automations], festivals: [...festivals], leave: [...leaveRequests], audit: [...auditSeed], leads: [...leads], notices: [...notices],
