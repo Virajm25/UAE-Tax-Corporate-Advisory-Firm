@@ -12,7 +12,7 @@ npm run build    # type-check + production build
 ## Demo login: enter email → enter the 6-digit code **123456**
 | Portal | Email | Lands on |
 | --- | --- | --- |
-| Management / Partner | admin@sanghaviandbafan.com | Command Center |
+| Management / Partner | admin@sanghaviandbafana.com | Command Center |
 | Employee | aisha.khan@sanghaviandbafana.com | My Workspace |
 | Client | james@meridian-demo.ae | Client portal (Meridian Group, 5 companies) |
 

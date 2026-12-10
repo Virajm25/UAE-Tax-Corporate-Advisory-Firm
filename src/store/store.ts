@@ -9,15 +9,15 @@ import { TODAY, uid } from '../lib/utils'
 
 export interface Session { role: Role; userId: string; name: string; title: string; email: string; groupId?: string }
 export const DEMO_USERS: Record<Role, Session & { password: string; label: string; blurb: string }> = {
-  management: { role: 'management', userId: 'e1', name: 'Hitesh Bafana', title: 'Managing Partner', email: 'admin@sanghaviandbafan.com', password: '', label: 'Management', blurb: 'Partners & directors' },
+  management: { role: 'management', userId: 'e1', name: 'Hitesh Bafana', title: 'Managing Partner', email: 'admin@sanghaviandbafana.com', password: '', label: 'Management', blurb: 'Partners & directors' },
   employee: { role: 'employee', userId: 'e4', name: 'Aisha Khan', title: 'Senior Tax Associate', email: 'aisha.khan@sanghaviandbafana.com', password: '', label: 'Employee', blurb: 'Accountants & reviewers' },
   client: { role: 'client', userId: 'c001', name: 'James Reid', title: 'Finance Director · Meridian Group', email: 'james@meridian-demo.ae', password: '', label: 'Client', blurb: 'Client portal access', groupId: 'g01' },
 }
 
 export const DEMO_OTP = '123456'
 export const roleForEmail = (email: string): Role | null => {
-  const e = email.trim().toLowerCase().replace('sanghaviandbafana.com', 'sanghaviandbafan.com') // accept the full spelling of the domain too
-  return (Object.keys(DEMO_USERS) as Role[]).find(r => DEMO_USERS[r].email.replace('sanghaviandbafana.com', 'sanghaviandbafan.com') === e) ?? null
+  const e = email.trim().toLowerCase()
+  return (Object.keys(DEMO_USERS) as Role[]).find(r => DEMO_USERS[r].email === e) ?? null
 }
 
 interface Toast { id: string; text: string }
