@@ -9,7 +9,7 @@ import { TODAY, uid } from '../lib/utils'
 
 export interface Session { role: Role; userId: string; name: string; title: string; email: string; groupId?: string }
 export const DEMO_USERS: Record<Role, Session & { password: string; label: string; blurb: string }> = {
-  management: { role: 'management', userId: 'e1', name: 'Rashid Al Mansoori', title: 'Managing Partner', email: 'admin@mizan-demo.ae', password: '', label: 'Management', blurb: 'Partners & directors' },
+  management: { role: 'management', userId: 'e1', name: 'Rashid Al Mansoori', title: 'Managing Partner', email: 'admin@mizan.com', password: '', label: 'Management', blurb: 'Partners & directors' },
   employee: { role: 'employee', userId: 'e4', name: 'Aisha Khan', title: 'Senior Tax Associate', email: 'aisha.khan@mizan-demo.ae', password: '', label: 'Employee', blurb: 'Accountants & reviewers' },
   client: { role: 'client', userId: 'c001', name: 'James Reid', title: 'Finance Director · Meridian Group', email: 'james@meridian-demo.ae', password: '', label: 'Client', blurb: 'Client portal access', groupId: 'g01' },
 }

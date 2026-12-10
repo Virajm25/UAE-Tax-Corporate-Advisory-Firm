@@ -158,7 +158,6 @@ export default function Login() {
                   <button className="btn ghost sm" onClick={back} disabled={busy}><ArrowLeft size={14} /> Change email</button>
                   <button className="btn ghost sm" onClick={resend} disabled={resendIn > 0 || busy}>{resendIn > 0 ? `Resend code in ${resendIn}s` : 'Resend code'}</button>
                 </div>
-                <div className="callout blue">Demo build: the code is always <b>{DEMO_OTP}</b>.</div>
               </div>
             </div>
           )}
